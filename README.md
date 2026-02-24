@@ -1,11 +1,3 @@
-### 📄 About (English)
-**Fullscreen Experiential Website** - An immersive cinematic prototype built with HTML5 and CSS3. Features full-viewport gradient background simulating video, transparent floating logo with text-stroke effect, animated CTA button with pulse, subtle corner menu, decorative floating particles, and smooth scroll indicators. Implements CSS animations (float, pulse, gradient shifts), backdrop filters, and responsive design. Perfect for movie sites, luxury brands, and immersive experiences.
-
----
-
-### 📚 README.md
-
-```markdown
 # 🎬 Immerse - Design Fullscreen / Experiencial
 
 ![Versão](https://img.shields.io/badge/versão-1.0.0-blue)
