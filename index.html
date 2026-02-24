@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Immerse | Design Fullscreen Experiencial</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: black;
+        font-family: "Montserrat", "Helvetica Neue", sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* Container principal */
+      .site-container {
+        width: 100%;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      /* ASCII Art do design */
+      .ascii-art {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.7);
+        color: rgba(255, 255, 255, 0.5);
+        font-family: "Courier New", monospace;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        overflow-x: auto;
+        font-size: 10px;
+        line-height: 1.3;
+        z-index: 100;
+        backdrop-filter: blur(5px);
+        max-width: 90%;
+        pointer-events: none;
+      }
+
+      .ascii-art pre {
+        margin: 0;
+        color: #ffd700;
+        text-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+      }
+
+      /* SEÇÃO FULLSCREEN - VÍDEO/IMAGEM DE FUNDO */
+      .hero-fullscreen {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Imagem de fundo (simulando vídeo) */
+      .background-media {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+
+      /* Overlay para escurecer e dar profundidade */
+      .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at center,
+          rgba(0, 0, 0, 0.3) 0%,
+          rgba(0, 0, 0, 0.7) 100%
+        );
+        z-index: 2;
+      }
+
+      /* CONTEÚDO SUPERPOSTO */
+      .content-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 80px 40px;
+        color: white;
+      }
+
+      /* LOGO TRANSPARENTE SUPERPOSTO */
+      .logo-float {
+        text-align: center;
+        animation: fadeInDown 1.5s ease-out;
+      }
+
+      .logo-float h1 {
+        font-size: 120px;
+        font-weight: 900;
+        letter-spacing: 20px;
+        text-transform: uppercase;
+        color: transparent;
+        -webkit-text-stroke: 2px rgba(255, 255, 255, 0.8);
+        text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        margin-bottom: 20px;
+        animation: float 6s ease-in-out infinite;
+      }
+
+      .logo-float p {
+        font-size: 24px;
+        letter-spacing: 8px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        backdrop-filter: blur(5px);
+        padding: 10px 30px;
+        border-radius: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: inline-block;
+      }
+
+      /* BOTÃO CTA FLUTUANTE */
+      .cta-float {
+        text-align: center;
+        animation:
+          fadeInUp 1.5s ease-out 0.5s both,
+          pulse 3s ease-in-out infinite;
+      }
+
+      .cta-button {
+        display: inline-block;
+        padding: 20px 60px;
+        background: rgba(255, 215, 0, 0.9);
+        color: black;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-radius: 60px;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        transition: all 0.4s ease;
+        cursor: pointer;
+        border: none;
+      }
+
+      .cta-button:hover {
+        transform: scale(1.1);
+        background: white;
+        color: black;
+        box-shadow: 0 0 50px rgba(255, 255, 255, 0.8);
+      }
+
+      /* MENU SUTIL NO CANTO */
+      .menu-subtle {
+        position: absolute;
+        top: 40px;
+        right: 40px;
+        z-index: 10;
+        display: flex;
+        gap: 30px;
+        animation: fadeIn 2s ease-out;
+      }
+
+      .menu-subtle a {
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        font-size: 16px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 8px 0;
+        border-bottom: 1px solid transparent;
+        transition: 0.3s;
+        font-weight: 300;
+        backdrop-filter: blur(5px);
+      }
+
+      .menu-subtle a:hover {
+        color: white;
+        border-bottom-color: #ffd700;
+        transform: translateY(-2px);
+      }
+
+      /* ELEMENTOS FLUTUANTES ADICIONAIS */
+      .floating-elements {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      .floating-element {
+        position: absolute;
+        color: rgba(255, 255, 255, 0.1);
+        font-size: 24px;
+        animation: floatRandom 20s linear infinite;
+      }
+
+      .floating-element:nth-child(1) {
+        top: 20%;
+        left: 10%;
+        animation-duration: 18s;
+      }
+      .floating-element:nth-child(2) {
+        top: 70%;
+        right: 15%;
+        animation-duration: 22s;
+      }
+      .floating-element:nth-child(3) {
+        bottom: 30%;
+        left: 20%;
+        animation-duration: 25s;
+      }
+      .floating-element:nth-child(4) {
+        top: 40%;
+        right: 30%;
+        animation-duration: 15s;
+      }
+      .floating-element:nth-child(5) {
+        bottom: 20%;
+        right: 40%;
+        animation-duration: 30s;
+      }
+
+      /* SCROLL INDICATOR */
+      .scroll-indicator {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        color: white;
+        font-size: 14px;
+        letter-spacing: 2px;
+        animation: bounce 2s infinite;
+        cursor: pointer;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 10px 20px;
+        border-radius: 50px;
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      /* SEÇÃO SECUNDÁRIA (para demonstrar scroll) */
+      .secondary-section {
+        min-height: 50vh;
+        background: #111;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 60px 20px;
+        position: relative;
+        z-index: 5;
+      }
+
+      .secondary-content {
+        max-width: 800px;
+      }
+
+      .secondary-content h2 {
+        font-size: 48px;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #ffd700, #fff);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .secondary-content p {
+        font-size: 18px;
+        line-height: 1.8;
+        color: #aaa;
+      }
+
+      /* Rodapé */
+      .footer-experiential {
+        background: black;
+        color: #444;
+        text-align: center;
+        padding: 30px;
+        border-top: 1px solid #222;
+        font-size: 14px;
+        letter-spacing: 1px;
+      }
+
+      /* ANIMAÇÕES */
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      @keyframes floatRandom {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+          opacity: 0.1;
+        }
+        25% {
+          transform: translate(100px, -50px) rotate(90deg);
+          opacity: 0.2;
+        }
+        50% {
+          transform: translate(200px, 0) rotate(180deg);
+          opacity: 0.1;
+        }
+        75% {
+          transform: translate(100px, 50px) rotate(270deg);
+          opacity: 0.2;
+        }
+        100% {
+          transform: translate(0, 0) rotate(360deg);
+          opacity: 0.1;
+        }
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        50% {
+          transform: translateX(-50%) translateY(-10px);
+        }
+      }
+
+      /* Responsividade */
+      @media (max-width: 768px) {
+        .logo-float h1 {
+          font-size: 60px;
+          letter-spacing: 10px;
+        }
+
+        .logo-float p {
+          font-size: 16px;
+          letter-spacing: 4px;
+        }
+
+        .cta-button {
+          padding: 15px 40px;
+          font-size: 16px;
+        }
+
+        .menu-subtle {
+          top: 20px;
+          right: 20px;
+          gap: 15px;
+        }
+
+        .menu-subtle a {
+          font-size: 14px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .logo-float h1 {
+          font-size: 40px;
+          letter-spacing: 5px;
+        }
+
+        .menu-subtle {
+          flex-direction: column;
+          gap: 10px;
+          text-align: right;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="site-container">
+      <!-- ASCII Art do design Fullscreen -->
+      <div class="ascii-art">
+        <pre>
++--------------------------------------------------------------------+
+|                                                                    |
+|                                                                    |
+|                                                                    |
+|                                                                    |
+|              [VÍDEO/IMAGEM DE FUNDO                                |
+|                  EM TELA CHEIA]                                    |
+|                                                                    |
+|                                                                    |
+|           LOGO TRANSPARENTE (SUPERPOSTO)                           |
+|                                                                    |
+|                                                                    |
+|           [BOTÃO CTA FLUTUANTE]                                    |
+|                                                                    |
+|                                                                    |
+|                                                                    |
+|                                                                    |
+|                                                                    |
+|      MENU SUTIL NO CANTO                                           |
+|                                                                    |
++--------------------------------------------------------------------+
+            </pre
+        >
+      </div>
+
+      <!-- HERO FULLSCREEN -->
+      <section class="hero-fullscreen">
+        <!-- Background Image/Video (simulado com gradiente animado) -->
+        <div
+          class="background-media"
+          style="
+            background: linear-gradient(135deg, #000428, #004e92, #000428);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+          "
+        ></div>
+
+        <!-- Overlay escuro -->
+        <div class="overlay"></div>
+
+        <!-- CONTEÚDO SUPERPOSTO -->
+        <div class="content-overlay">
+          <!-- LOGO TRANSPARENTE -->
+          <div class="logo-float">
+            <h1>IMMERSE</h1>
+            <p>CINEMATIC EXPERIENCE</p>
+          </div>
+
+          <!-- BOTÃO CTA FLUTUANTE -->
+          <div class="cta-float">
+            <button
+              class="cta-button"
+              onclick="alert('Iniciar experiência imersiva')"
+            >
+              EXPLORAR
+            </button>
+          </div>
+
+          <!-- SCROLL INDICATOR -->
+          <div
+            class="scroll-indicator"
+            onclick="
+              document
+                .getElementById('secondary')
+                .scrollIntoView({ behavior: 'smooth' })
+            "
+          >
+            ▼ DESCUBRA MAIS ▼
+          </div>
+        </div>
+
+        <!-- MENU SUTIL NO CANTO -->
+        <div class="menu-subtle">
+          <a
+            href="#"
+            onclick="
+              alert('História');
+              return false;
+            "
+            >HISTÓRIA</a
+          >
+          <a
+            href="#"
+            onclick="
+              alert('Galeria');
+              return false;
+            "
+            >GALERIA</a
+          >
+          <a
+            href="#"
+            onclick="
+              alert('Contato');
+              return false;
+            "
+            >CONTATO</a
+          >
+        </div>
+
+        <!-- ELEMENTOS FLUTUANTES DECORATIVOS -->
+        <div class="floating-elements">
+          <div class="floating-element">✦</div>
+          <div class="floating-element">✧</div>
+          <div class="floating-element">✦</div>
+          <div class="floating-element">✧</div>
+          <div class="floating-element">✦</div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO SECUNDÁRIA (para demonstrar scroll) -->
+      <section id="secondary" class="secondary-section">
+        <div class="secondary-content">
+          <h2>UMA EXPERIÊNCIA IMERSIVA</h2>
+          <p>
+            Imagens em tela cheia, elementos flutuantes e animações criam uma
+            jornada cinematográfica. Ideal para sites de filmes, produtos de
+            luxo e experiências que precisam impactar visualmente.
+          </p>
+          <p style="margin-top: 40px; color: #666">
+            Role para cima e explore os elementos sobrepostos.
+          </p>
+        </div>
+      </section>
+
+      <!-- RODAPÉ -->
+      <footer class="footer-experiential">
+        <div>© 2026 IMMERSE — FULLSCREEN EXPERIENTIAL DESIGN</div>
+        <div style="margin-top: 10px; color: #333">
+          Baseado no diagrama ASCII art de design fullscreen
+        </div>
+      </footer>
+    </div>
+
+    <style>
+      /* Animação extra para o background */
+      @keyframes gradient {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+    </style>
+
+    <script>
+      // Pequena interação: mudar opacidade do menu no scroll
+      window.addEventListener("scroll", function () {
+        const menu = document.querySelector(".menu-subtle");
+        if (window.scrollY > 100) {
+          menu.style.opacity = "0.3";
+        } else {
+          menu.style.opacity = "1";
+        }
+      });
+
+      // Efeito de partículas extras (opcional)
+      console.log("Experiência fullscreen carregada");
+    </script>
+  </body>
+</html>
